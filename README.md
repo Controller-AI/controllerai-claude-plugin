@@ -1,8 +1,19 @@
 # Controller AI for Claude
 
-Controller AI is an automation platform built for AI agents to operate and for people to understand. Ask Claude to build, test, publish, diagnose, and maintain durable automations using 1,000+ integrations. Each automation remains visible as deterministic steps on a visual canvas, with inspectable execution and version history and connections kept in one place. Building user-facing agents is also supported, but automation is the primary focus.
+Controller AI is where a company's AI works: the company brain (what the company knows, from its chat, meetings, documents, tasks and data warehouse), the company's skills (how each team does its recurring work), and the workflows, agents and integrations that do that work in the company's apps.
 
-The plugin works in Claude Code, Claude Cowork and Claude chat. It bundles twelve focused skills, including one for answering company questions from the company brain, and connects to the hosted Controller AI MCP server, which authenticates through Controller AI OAuth and exposes only typed tools: one per supported action, with input and output schemas plus read/write annotations. Nothing is installed locally.
+The plugin works in Claude Code, Claude Cowork and Claude chat. It connects to the hosted Controller AI MCP server, which authenticates through Controller AI OAuth with your own account, and bundles thirteen skills that teach Claude the platform:
+
+| Using the workspace | Building |
+| --- | --- |
+| `controller-ai`: the overview, the order to work in (company skills first, then the brain), and when to confirm | `workflow-build`: flows, steps, triggers, data, AI steps, test runs, publishing |
+| `skills`: find, load and follow the company's skills | `agent-build`: instructions, tools, knowledge, memory, testing, publishing |
+| `brain`: company questions, catch-ups, documents, warehouse numbers | `skill-write`: write and publish a company skill |
+| `workflows`: run workflows and read their results | `integration-build`: build an integration from an app's API |
+| `integration-actions`, `connections`: act in apps through your own or shared accounts | |
+| `agents`, `artifacts`, `sharing`: talk to agents, keep documents, control who can use what | |
+
+Nothing is installed locally.
 
 ## Claude Code
 
@@ -32,9 +43,9 @@ Install the plugin from its GitHub repository. Installing the plugin loads its s
 
 ## Try it
 
-- `Review the recurring tasks, handoffs, and tools I describe. Identify the best automation opportunity, then build and test it in Controller AI.`
-- `Create and test a draft automation that accepts a name and returns a greeting. Do not publish it.`
-- `Inspect my most recent failed Controller AI automation run, explain the first actionable cause, and safely fix the draft.`
+- `What did we decide about the spring promo, and who owns it?`
+- `Run our weekly sales recap the way the team does it.`
+- `Build a workflow that posts new Asana tasks tagged urgent to #ops in Slack, test it, and don't publish it yet.`
 
 ## Requirements
 

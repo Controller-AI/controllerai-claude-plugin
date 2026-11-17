@@ -1,8 +1,8 @@
 {
   "name": "controllerai",
   "displayName": "Controller AI",
-  "version": "0.4.2",
-  "description": "Build, run, debug, and maintain visual automations with Controller AI. User-facing agent building is also supported.",
+  "version": "0.5.0",
+  "description": "The company brain, company skills, workflows, agents and integrations of Controller AI, for answering company questions, doing recurring work the team's way, and building automations and agents.",
   "author": {
     "name": "Controller AI",
     "email": "hi@getcontroller.ai",
@@ -12,6 +12,8 @@
   "repository": "https://github.com/Controller-AI/controllerai-claude-plugin",
   "license": "Apache-2.0",
   "keywords": [
+    "company brain",
+    "skills",
     "automation",
     "workflows",
     "agents",
