@@ -8,9 +8,9 @@
   "plugins": [
     {
       "name": "controllerai",
-      "source": "./",
+      "source": "./controllerai",
       "description": "The company brain, company skills, workflows, agents and integrations of Controller AI, for answering company questions, doing recurring work the team's way, and building automations and agents.",
-      "version": "0.5.1",
+      "version": "0.5.2",
       "author": {
         "name": "Controller AI",
         "email": "hi@getcontroller.ai"
