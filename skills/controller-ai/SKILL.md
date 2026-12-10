@@ -13,7 +13,9 @@ it through the Controller AI connector's tools.
 
 | Thing | What it is |
 | --- | --- |
-| Brain | The company brain: knowledge indexed from the company's chat, meetings, documents and tasks, plus its data warehouse queried live. Read-only. |
+| Brain Pages | Curated pages the team wrote on purpose in Spaces: policies, processes, owners, playbooks (`page_*`). |
+| Directory | The company's canonical entities and nicknames: people, teams, products, vendors, tools, channels and terms (`object_*`). |
+| Brain Search | Raw company evidence indexed from Slack, Drive, meetings and Asana, filtered to what the caller can access (`brain_*`). Read-only. |
 | Skill | A team's written method for one recurring piece of work: when it applies, the steps, the answer format. |
 | Workflow | A step-by-step automation, built visually in the app. It holds one or more flows, the triggers that start them (a schedule, a webhook, an email, an app event) and the data collections it keeps between runs. |
 | Flow | One runnable path through a workflow: inputs, steps, outputs. Runs and shares target a flow. |
@@ -22,6 +24,7 @@ it through the Controller AI connector's tools.
 | Connection | A signed-in account for one integration, owned by one person, who can share it with others. |
 | Agent | A configured AI specialist with its own instructions, tools, knowledge files and skills, to chat with. With memory on, it remembers each person and team facts between conversations. |
 | Artifact | A versioned document, page, diagram or component with a stable link, to read and share. |
+| Metric | A number the company tracks over time, such as revenue or CAC: recorded observations or a live Cube measure (`metric_*`). |
 | Memory | Short facts Controller and agents keep about each person, and per agent for the team (`memory_list`). |
 | Members and groups | The people in the workspace (role admin or member) and the groups admins put them in. |
 
@@ -46,19 +49,26 @@ a different kind of skill: it ships with the Controller AI plugin and explains t
 1. **Recurring work goes to skills first.** For a report, summary, recap, analysis or check, call `skill_list`. If a
    live skill's description fits, `skill_load` it and follow its steps, even when another connector covers the same
    topic, because the skill is how this team decided the work is done. Say which skill you followed.
-2. **Company questions go to the brain.** For what is happening, decisions, people, customers, projects, documents or
-   numbers, call `brain_ask`, or `brain_recent` for a catch-up with no topic. Ask the brain before searching the
-   person's email, calendar or the web with other tools: it already covers the company's chat, meetings, documents
-   and tasks, and cites where each answer came from.
-3. **Otherwise, look at what is available for the request.**
+2. **Tracked numbers and KPIs go to metrics.** For revenue, CAC, signups, retention or any number tracked over time
+   (recorded or live from Cube), check `metric_list` and `metric_query` before searching Slack or meetings.
+3. **Curated team knowledge goes to Brain Pages.** For written policies, processes, playbooks, who owns what, or
+   settled team decisions, check `page_index`, `page_search` and `page_fetch`. Brain Pages are not inside `brain_ask`
+   or `brain_search`.
+4. **Canonical company names and SKUs go to the Directory.** To resolve what a nickname, SKU, product, vendor, team,
+   person or internal term refers to, call `object_list` or `object_resolve` (and `object_get` for details and linked
+   pages).
+5. **Raw company discussions, history and catch-ups go to Brain Search.** For what was discussed or decided in Slack,
+   Drive, meetings or Asana, call `brain_ask` (or `brain_recent` for a catch-up with no topic, `brain_search` for
+   targeted lookups, `brain_fetch` for full text). Ask the brain before searching the person's email, calendar or the
+   web with other tools.
+6. **Actions, automations, specialists and documents.**
    - `workflow_list` for an automation that already does the job.
-   - `connection_list` for the apps the person can act in. Each connection makes that integration's actions
-     available; `integration_action_list` finds the action.
+   - `connection_list` for the apps the person can act in; `integration_action_list` finds the action.
    - `agent_list` for a specialist to hand the conversation to.
    - `artifact_list` for a document or page to read, update or share.
 
-Skills come first because a skill often says which workflow, action or agent is the right one, so starting elsewhere
-risks doing the work a different way from the team.
+Skills come first because a skill often says which metric, page, workflow, action or agent is the right one, so
+starting elsewhere risks doing the work a different way from the team.
 
 ## Reading a list
 
@@ -129,6 +139,8 @@ before:
 - `action_run` on an action whose kind is write, destructive or not classified (`null`).
 - Sending a message to an agent that may act on it, and approving what an agent asks to do.
 - Changing who something is shared with, publishing, pausing or deleting.
+- Changing or proposing Brain Pages (`page_write`, `page_suggest`, `page_restore`, `page_suggestion_withdraw`), raising or deciding conflicts (`page_conflict_raise`, `page_conflict_decide`), or changing Spaces (`space_*`, `page_history_clear`).
+- Creating, updating, deleting, voiding or sharing a metric (`metric_create`, `metric_update`, `metric_delete`, `metric_observation_void`, `metric_share_set`); recording values the person explicitly asked to record needs no extra confirmation.
 - Saving, changing or removing a memory (`memory_add`, `memory_update`, `memory_remove`) the person didn't ask for.
 
 Say what will happen in the person's terms ("this posts the summary to #sales as Dana's Slack account") and wait for
@@ -175,12 +187,13 @@ Using the workspace:
 | For | Load |
 | --- | --- |
 | Finding, loading and following a company skill | `skills` |
-| Company questions, catch-ups, documents, warehouse numbers | `brain` |
+| Curated Brain Pages, the Directory, and raw company brain search (Slack, Drive, meetings, Asana) | `brain` |
 | Listing and running workflows, reading results and past runs, pausing | `workflows` |
 | Finding and running a single action in an app | `integration-actions` |
 | Accounts: yours and shared, expired accounts, connecting | `connections` |
 | Talking to an agent, its approvals and schedules; what is remembered about the person | `agents` |
 | Documents, pages and diagrams: create, update, versions | `artifacts` |
+| Numbers tracked over time: define, record, read, share | `metrics` |
 | Who can use what, groups, sharing and unsharing, admins | `sharing` |
 
 Building:

@@ -46,7 +46,7 @@ Call `skill_load` with `skillId`. It always returns the published version:
 | `version` | The number of the published version you are reading. |
 | `body` | The steps, in Markdown. |
 | `files` | The files that come with the skill: `{path, size, isText, isScript}`. |
-| `uses` | Every workflow, action and skill the steps name, checked for this person. |
+| `uses` | Every workflow, action, skill, artifact, brain page, Directory object and metric the steps name, checked for this person. |
 
 ## Follow it
 
@@ -62,6 +62,10 @@ each link has an entry in `uses` that tells you how to call it:
 | `workflow` | `controller://workflow/<workflowId>/<flowId>` | `workflowId`, `flowId` | Run that flow. |
 | `action` | `controller://action/<integration>/<key>` | `integration`, `key` | Run that integration action. |
 | `skill` | `controller://skill/<skillId>` | `skillId` | Load that skill and follow it where the step says. |
+| `artifact` | `controller://artifact/<artifactId>` | `artifactId`, `url` | Read it with `artifact_get` where the step says. |
+| `page` | `controller://page/<pageId>` | `pageId` | Read it with `page_fetch` where the step says. |
+| `object` | `controller://object/<objectId>` | `objectId`, `objectType` | Read it with `object_get` where the step says. |
+| `metric` | `controller://metric/<metricKey>` | `metricKey` | Read it with `metric_query` where the step says. |
 
 Every entry also has `name`, `canRun` (whether this person can use it right now) and, when `canRun` is false,
 `reason`.
@@ -125,4 +129,5 @@ Drafts and edits belong to a skill's editors; following a skill never changes it
 - `sharing`: who can use a skill and the things it links to, and how to explain a block.
 - `workflows`, `integration-actions`: running what a skill's steps name.
 - `agents`: agents can carry skills too; they follow them with their owner's access.
-- `brain`: `teamMethods`, the brain's pointer to a skill that fits a question.
+- `brain`: `teamMethods`, the brain's pointer to a skill that fits a question, plus Brain Pages and Directory.
+- `metrics`: reading or recording metrics linked from a skill.

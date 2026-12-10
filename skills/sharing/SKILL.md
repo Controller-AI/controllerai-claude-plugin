@@ -26,8 +26,10 @@ sharing settings.
 | Workflow (per flow) | yes | yes | no | another member's agent |
 | Agent | yes | no | yes | |
 | Connection (per action) | yes | yes | yes, if the owner is an admin | |
-| Skill | no | yes | yes | |
+| Skill | as a maintainer (edit) | yes | yes | |
 | Artifact | yes | yes | yes | a public link, if the workspace allows it |
+| Metric (`view` or `record`) | yes | yes | yes | |
+| Brain Space (`viewer` or `approver`) | owner | yes | tier: `everyone` | workspace admins manage Spaces (`space_*`) |
 
 People are named by `userId` (from `member_list`) and groups by `groupId` (from `group_list`). Look these up; don't
 guess an id from a name.
@@ -90,13 +92,18 @@ sharing with everyone needs an owner who is an admin. The `connections` skill ha
 
 ## Skills
 
-A skill is shared with the whole workspace or with groups, not with individual people. Only the owner changes it,
-or an admin when the skill is already shared.
+A skill has maintainers: its owner and the named people they add. Maintainers edit, publish and share it, and add or
+remove other maintainers; each person added gets an email. Use is shared with the whole workspace or with groups,
+never with individual people. Maintainers change both, or an admin when the skill is already shared.
 
-- `skill_share_set` (`skillId`, `sharing`: `only_me`, `organization` or `groups`, and `groupIds` for `groups`).
-- The current setting is in the `skill` object that `skill_get` and `skill_load` return (`sharing`, `groupIds`).
+- `skill_share_set` (`skillId`; `sharing`: `only_me`, `organization` or `groups`, with `groupIds` for `groups`;
+  `maintainerIds`: every maintainer besides the owner, from `member_list`). Pass either or both; what you leave out
+  stays as it is. `only_me` means only its maintainers.
+- The current settings are in the `skill` object that `skill_get` and `skill_load` return (`sharing`, `groupIds`,
+  `maintainerIds` with the owner first).
 
-Sharing gives use: people can load and follow the skill, and their agents can carry it. It doesn't let them edit.
+Sharing gives use: people can load and follow the skill, and their agents can carry it. It doesn't let them edit;
+making them a maintainer does.
 It takes effect only once the skill is published. Sharing a skill doesn't share the workflows and accounts its steps
 name; each of those needs its own share, or the people following it will be stopped at that step.
 
@@ -106,6 +113,15 @@ An artifact is shared for viewing only, and only its owner changes sharing, with
 `artifact_share_set`: `private`, `organization` or `public` (a link that opens without signing in), plus named
 people and groups. The `userIds` and `groupIds` lists replace rather than add. A new artifact starts private. The
 `artifacts` skill has the details, including how public links behave.
+
+## Metrics
+
+A metric starts private to its owner and is shared as `view` (read and query) or `record` (also record observations)
+with people, groups or everyone in the workspace. Its owner, or an admin when the metric is shared, manages sharing
+with `metric_share_get` (`key`) and `metric_share_set` (`key`, optional `everyone`: `none`, `view` or `record`,
+`people`: `[{id, access}]`, `groups`: `[{id, access}]`). The `people` and `groups` lists replace the current ones when
+given. For a Cube metric, people it is shared with read live data through its owner's Cube connection. See the
+`metrics` skill.
 
 ## Integration rules
 
@@ -153,6 +169,8 @@ Check the role with `account_status` (`user.organizationRole`) before offering a
 | Skills | Edit, publish and re-share a skill that is shared | See or touch a private skill |
 | Artifacts | Read the sharing of a shared artifact | Change someone else's sharing |
 | Agents | In workspaces set up for it, see and chat with every agent (`relation: "admin"`) | Edit, publish or share someone else's agent |
+| Metrics | Edit, delete and re-share a metric that is shared | See or touch a private metric |
+| Brain Spaces | Create, update, delete Spaces and sections (`space_*`), clear page history | |
 | Workflows | | See, run or share someone else's workflow without a share |
 
 Being an admin is not a way around ownership. When an admin asks for something only an owner can do, name the owner.
@@ -171,7 +189,7 @@ Being an admin is not a way around ownership. When an admin asks for something o
 5. Make the change, then tell the person what is now shared with whom.
 
 If the thing isn't published yet, publishing comes first (workflows, agents) or the share stays without effect
-(skills). Publishing is the owner's call; ask before doing it.
+(skills). Publishing is the owner's call (a maintainer's, for a skill); ask before doing it.
 
 ## Explaining "not shared with you"
 
@@ -196,5 +214,5 @@ you."
 ## Related skills
 
 - `controller-ai`: the list fields (`relation`, `via`, `can`, `blocked`, `scope`).
-- `connections`, `workflows`, `agents`, `artifacts`, `skills`: using each resource once it is shared.
+- `connections`, `workflows`, `agents`, `artifacts`, `metrics`, `skills`, `brain`: using each resource once it is shared.
 - `skill-write`, `workflow-build`, `agent-build`: publishing, which sharing depends on.

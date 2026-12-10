@@ -86,19 +86,23 @@ list.
 ### Linking real things
 
 A link written as `[Label](controller://...)` becomes a mention. When someone loads the skill, each mention is
-checked against that person's own access and handed to them with the ids to call it. Three kinds exist:
+checked against that person's own access and handed to them with the ids to call it. Seven kinds exist:
 
 | To link | Write | Where the ids come from |
 | --- | --- | --- |
 | A workflow's flow | `controller://workflow/<workflowId>/<flowId>` | `workflow_list` (each published item's `flows`), `workflow_outline` (your own) or `workflow_get` (shared with you) |
 | An integration action | `controller://action/<integration>/<key>` | `integration_action_list` (`nodeSlug` and `key`) |
 | Another skill | `controller://skill/<skillId>` | `skill_list` |
+| An artifact (a document or page to read) | `controller://artifact/<artifactId>` | `artifact_list` |
+| A brain page | `controller://page/<pageId>` | `page_index` or `page_search` |
+| A Directory object | `controller://object/<objectId>` | `object_list` or `object_resolve` |
+| A metric | `controller://metric/<metricKey>` | `metric_list` |
 
 - Always include the flow. A workflow can have several flows, and a link without one can't be run once it does.
 - Copy ids and keys exactly as the tools return them. Many action keys repeat the integration's slug, for example
   `controller://action/registry_slack/registry_slack-send-message-to-channel`; don't shorten or build one.
 - Give each link a label a person would recognise, such as the workflow and flow name.
-- Only these three kinds are mentions. Anything else, such as an agent, stays ordinary text: name it in words.
+- Only these seven kinds are mentions. Anything else, such as an agent, stays ordinary text: name it in words.
 - Next to a workflow link, say which inputs to pass and where their values come from. The reader gets the flow's
   input names from `workflow_get`, but only the skill can say "use last Monday".
 
@@ -144,8 +148,9 @@ Limits: 5 MB per file, 25 MB and 200 files per skill. The steps themselves are t
 5. **Publish.** `skill_publish` with `skillId`. It needs a description and a body. Publishing makes this the version
    everyone it is shared with follows, so confirm with the person first.
 6. **Share.** `skill_share_set` with `sharing`: `organization` for the whole workspace, or `groups` with `groupIds`
-   (from `group_list`). A skill can't be shared with individual people; if the right group doesn't exist, an admin
-   creates it. Confirm who it will reach before setting it.
+   (from `group_list`). Use can't be shared with individual people; if the right group doesn't exist, an admin
+   creates it. To let a person edit and publish it, add them with `maintainerIds` (from `member_list`); they get an
+   email. Confirm who it will reach before setting it.
 
 Steps 5 and 6 are separate on purpose: a published skill stays private until it is shared, and a shared draft can't
 be used until it is published. Do both, in either order, and check `skill.status` is `live` and `skill.sharing` is
@@ -167,9 +172,10 @@ reach anyone until the next publish.
   go back, read the old version with `skill_get` and its files with `skill_file_read` (both take `version`), write
   them into the draft, and publish again.
 
-Who can edit: the owner, and a workspace admin when the skill is shared (not when it is private). The `skill`
-object says so with `isOwner`, `canEdit` and `canPublish`. When the person can't edit a skill that needs fixing,
-they take the change to its owner; the tools don't name the owner, so they ask in the team.
+Who can edit: its maintainers (the owner and the people they added), and a workspace admin when the skill is shared
+(not when it is private). The `skill` object says so with `isOwner`, `maintainerIds`, `canEdit` and `canPublish`. When
+the person can't edit a skill that needs fixing, they take the change to a maintainer: `member_list` turns
+`maintainerIds` into names.
 
 Removing a skill (retiring it) is done by its owner in the app; there is no tool for it. To take it out of use
 through the connector, set its sharing to `only_me`.
