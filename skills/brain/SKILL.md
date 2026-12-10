@@ -26,7 +26,7 @@ the outside world; the brain shows what the company decided, across sources, wit
 | `slack` | Messages in the channels an admin selected. No direct messages. | Channels they are a member of; public channels count. |
 | `drive` | Files in the selected Google drives. | Files Google lets them open. |
 | `meetings` | Google Meet transcripts and meeting notes. | Meetings they attended or were invited to, or whose notes are shared with them. |
-| `asana` | Tasks in the selected teams. | Tasks they can see in Asana. |
+| `asana` | Tasks in the selected projects. | Tasks they can see in Asana. |
 
 A person needs their own identity linked for a source to see anything from it.
 
@@ -90,7 +90,8 @@ Use `brain_search` when you know what you are looking for: a document, what one 
 wording, or more results than `brain_ask` gave.
 
 - `queries`: one to five. Put the person's wording first, then rephrasings that use company terms, names and codes.
-  Several phrasings find more than one.
+  Several phrasings find more than one. Asana tasks use word match only (no embeddings), so include exact task or
+  project words when searching Asana.
 - `sources`, `after`, `before`: as in `brain_ask`.
 - `people`: display names of participants. `channelIds`: Slack channel ids.
 - `limit`: 1 to 25, default 8.
